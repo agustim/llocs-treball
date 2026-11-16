@@ -9,12 +9,12 @@
  *{box-sizing:border-box}
  body{margin:0;background:#f6f7f9;color:var(--ink);
       font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
- .wrap{max-width:1200px;margin:0 auto;padding:16px;display:grid;
-       grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+ .wrap{max-width:1240px;margin:0 auto;padding:16px;display:grid;
+       grid-template-columns:minmax(0,1fr) 285px;gap:16px}
  h1{font-size:18px;margin:0 0 4px}
  .sub{color:#5a6472;font-size:13px;margin:0 0 12px}
  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
- svg{display:block;width:100%;height:auto;max-height:70vh;background:#fbfbfc}
+ svg{display:block;width:100%;height:auto;max-height:72vh;background:#fbfbfc}
  .seat{cursor:pointer}
  input[type=search]{width:100%;padding:7px 9px;border:1px solid var(--line);
        border-radius:8px;font:inherit;margin-bottom:10px}
@@ -27,6 +27,7 @@
  ol{margin:8px 0 0;padding-left:18px}
  .kbd{font:12px ui-monospace,Menlo,monospace;background:#eef1f5;border-radius:4px;padding:1px 5px}
  .badge{display:inline-block;background:#eef1f5;border-radius:6px;padding:2px 7px;font-weight:700}
+ .leg{font-size:12px;color:#5a6472;margin-top:8px}
  @media (max-width:900px){.wrap{grid-template-columns:1fr}}
 </style>
 </head>
@@ -37,6 +38,7 @@
   <p class="sub">Fes clic a una cadira rosa. <span class="kbd">↑</span><span class="kbd">↓</span> naveguen · <span class="kbd">Esc</span> neteja.</p>
   <svg id="map" xmlns="http://www.w3.org/2000/svg" width="1000" height="340"
        viewBox="0 0 1000 340" preserveAspectRatio="xMidYMid meet"></svg>
+  <p class="leg">□ taula · ○ taula rodona / seient fix · ▨ escala · ● cadira seleccionable (rosa)</p>
  </section>
 
  <aside class="card">
@@ -47,6 +49,7 @@
 </main>
 
 <script>
+/* ---------- Cadires seleccionables [nº, x, y, zona] ---------- */
 const SEATS=[
  [1,45,28,"Nord-oest"],[2,65,28,"Nord-oest"],[3,85,28,"Nord-oest"],[4,105,28,"Nord-oest"],
  [5,45,62,"Nord-oest"],[6,65,62,"Nord-oest"],[7,85,62,"Nord-oest"],
@@ -69,20 +72,82 @@ const SEATS=[
  [69,720,250,"Sud"],[70,743,246,"Sud"],[71,766,243,"Sud"],
  [72,720,284,"Sud"],[73,743,281,"Sud"],[74,766,279,"Sud"]];
 
-const WALLS=[[30,18,100,54],[128,18,100,54],[330,18,60,54],[410,18,140,54],
- [640,18,80,54],[700,18,80,54],[775,18,70,54],[440,105,60,75],[585,120,80,62],
- [685,102,115,82],[540,235,110,62],[640,235,60,62],[705,230,90,62]];
+/* ---------- Mobiliari fix (línia negra) ---------- */
+/* Rectangles: taulas, armaris, mòduls */
+const RECTS=[
+ /* Franja nord: taulas 4x2 */
+ [38,34,74,24],[133,34,90,24],[447,34,40,24],[507,34,40,24],
+ [653,34,40,24],[718,34,40,24],[788,34,40,24],
+ /* Sala de reunions A (nord) */
+ [341,30,58,32],
+ /* Mòduls alts nord */
+ [552,22,26,50],[588,20,38,54],
+ /* Centre: taulas */
+ [447,110,40,66],[593,145,60,22],[693,110,92,70],
+ [505,115,26,34],[505,155,26,34],
+ /* Mobles / armaris zone centre-esquerra */
+ [120,115,62,45],[196,120,58,40],[285,118,50,18],[285,142,50,18],
+ [120,168,62,30],[285,166,50,26],
+ /* Mòduls drets */
+ [815,110,60,40],[855,152,60,32],[815,190,60,20],
+ /* Franja sud */
+ [563,258,60,22],[648,255,40,25],[713,255,60,22],
+ [445,243,44,36],[492,240,36,44],[532,235,44,52],
+ [25,235,78,52],[115,235,55,52],
+ /* Caixes / petits mòduls */
+ [188,132,9,9],[188,146,9,9],[188,160,9,9]
+];
+/* Escales (ratllades) [x,y,w,h,horitzontal?] */
+const STAIRS=[[25,128,44,62],[73,128,44,62],[905,112,58,50],[30,296,72,20],[855,240,58,44]];
+/* Taules rodones [cx,cy,r] */
+const ROUNDS=[[895,45,10],[224,140,9],[566,38,7],[510,262,7],[895,265,9],[100,312,5]];
+/* Ports ( arcs ) [x,y,r] */
+const DOORS=[[183,132,7],[183,150,7],[150,197,7],[576,245,7],[576,270,7],[628,255,7],[795,182,7]];
 
 const svg=document.getElementById('map'), NS="http://www.w3.org/2000/svg";
 let selected=+localStorage.getItem('seat')||null, zone="Totes";
 
-function mk(n,a,t){const e=document.createElementNS(NS,n);
- for(const k in a)e.setAttribute(k,a[k]); if(t!=null)e.textContent=t; return e;}
+const mk=(n,a,t)=>{const e=document.createElementNS(NS,n);
+  for(const k in a)e.setAttribute(k,a[k]); if(t!=null)e.textContent=t; return e;};
 
-function draw(){
-  svg.textContent="";
-  WALLS.forEach(w=>svg.appendChild(mk('rect',
-    {x:w[0],y:w[1],width:w[2],height:w[3],fill:"#eef1f5",stroke:"#7a828e","stroke-width":1})));
+/* Helpers de dibuix */
+const rect=(x,y,w,h,fill="#eef1f5")=>svg.appendChild(
+  mk('rect',{x,y,width:w,height:h,fill,stroke:"#3a4351","stroke-width":1}));
+const line=(x1,y1,x2,y2,c="#3a4351",sw=1)=>svg.appendChild(
+  mk('line',{x1,y1,x2,y2,stroke:c,"stroke-width":sw}));
+const ell=(x,y,rx,ry)=>svg.appendChild(
+  mk('ellipse',{cx:x,cy:y,rx,ry,fill:"#fff",stroke:"#3a4351","stroke-width":1}));
+const circ=(x,y,r)=>svg.appendChild(
+  mk('circle',{cx:x,cy:y,r,fill:"#fff",stroke:"#3a4351","stroke-width":1}));
+
+function stair(x,y,w,h){
+  rect(x,y,w,h,"#f3f5f8");
+  const n=Math.max(3,Math.round(w/7));
+  for(let i=1;i<n;i++){const px=x+(w/n)*i; line(px,y,px,y+h,"#8d959f",.8);}
+  line(x+w/2,y,x+w/2,y+h,"#8d959f",.8);
+}
+function door(x,y,r){
+  svg.appendChild(mk('path',{d:`M${x} ${y} a${r} ${r} 0 0 1 ${r} ${r}`,
+    fill:"none",stroke:"#3a4351","stroke-width":1}));
+  line(x,y,x,y+r*2,"#3a4351",1.2);
+}
+function roundTable(cx,cy,r){
+  circ(cx,cy,r);
+  for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;
+    ell(cx+Math.cos(a)*(r+6),cy+Math.sin(a)*(r+6),3.2,4.6);}
+}
+
+/* ---------- Dibuix ---------- */
+function drawBase(){
+  RECTS.forEach(r=>rect(...r));
+  STAIRS.forEach(s=>stair(...s));
+  ROUNDS.forEach(r=>roundTable(...r));
+  DOORS.forEach(d=>door(...d));
+  /* línies dobles de passadís (referències del planol) */
+  line(0,99,1000,99,"#aeb6c0",.6); line(0,222,1000,222,"#aeb6c0",.6);
+}
+
+function drawSeats(){
   const sel=selected?SEATS.find(s=>s[0]===selected):null;
   SEATS.forEach(([n,x,y,z])=>{
     if(zone!=="Totes"&&z!==zone)return;
@@ -93,20 +158,22 @@ function draw(){
       stroke:isSel?"#083b76":"#b3256b","stroke-width":1.2});
     c.addEventListener('click',()=>pick(n));
     svg.appendChild(c);
-    svg.appendChild(mk('text',{x:x,y:y+2.4,"text-anchor":"middle","font-size":6.5,
+    svg.appendChild(mk('text',{x,y:y+2.4,"text-anchor":"middle","font-size":6.5,
       "font-weight":700,fill:"#1d2430"},n));
   });
   svg.appendChild(mk('text',{x:12,y:332,"font-size":7,fill:"#6a7380"},
     SEATS.length+" cadires · zona: "+zone));
 }
 
+function draw(){svg.textContent="";drawBase();drawSeats();}
+
+/* ---------- Interacció ---------- */
 function neighbours(n,k=4){
   const s=SEATS[n-1];
   return SEATS.filter(x=>x[0]!==n&&x[3]===s[3])
     .map(x=>({n:x[0],d:Math.hypot(x[1]-s[1],x[2]-s[2])}))
     .sort((a,b)=>a.d-b.d).slice(0,k);
 }
-
 function pick(n){
   selected=n; localStorage.setItem('seat',n);
   const s=SEATS[n-1];
@@ -119,7 +186,6 @@ function pick(n){
    neighbours(n).map(o=>'<li>'+o.n+'</li>').join('')+'</ol>';
   draw();
 }
-
 const zones=["Totes",...new Set(SEATS.map(s=>s[3]))];
 document.getElementById('zones').innerHTML=zones.map(z=>
  '<button class="chip" data-z="'+z+'" aria-pressed="'+(z===zone)+'">'+z+'</button>').join('');
