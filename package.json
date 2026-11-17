@@ -1,0 +1,15 @@
+{
+  "name": "planta-28d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-chairs.mjs && node scripts/check-taken.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

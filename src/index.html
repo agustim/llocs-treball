@@ -38,7 +38,7 @@
   <p class="sub">Fes clic a una cadira rosa. <span class="kbd">↑</span><span class="kbd">↓</span> naveguen · <span class="kbd">Esc</span> neteja.</p>
   <svg id="map" xmlns="http://www.w3.org/2000/svg" width="1000" height="340"
        viewBox="0 0 1000 340" preserveAspectRatio="xMidYMid meet"></svg>
-  <p class="leg">□ taula · ○ taula rodona / seient fix · ▨ escala · ● cadira seleccionable (rosa)</p>
+  <p class="leg">▭ taula / mòdul · ○ taula rodona · ▨ escala · ◠ porta · ● cadira seleccionable (rosa)</p>
  </section>
 
  <aside class="card">
@@ -55,8 +55,7 @@ const SEATS=[
  [5,45,62,"Nord-oest"],[6,65,62,"Nord-oest"],[7,85,62,"Nord-oest"],
  [8,140,28,"Nord"],[9,160,28,"Nord"],[10,140,62,"Nord"],[11,160,62,"Nord"],
  [12,196,28,"Nord"],[13,216,28,"Nord"],[14,196,62,"Nord"],[15,216,62,"Nord"],
- [16,455,28,"Nord"],[17,478,28,"Nord"],[18,455,62,"Nord"],[19,478,62,"Nord"],
- [20,515,28,"Nord"],[21,538,28,"Nord"],[22,515,62,"Nord"],[23,538,62,"Nord"],
+ [16,440,32,"Nord"],[17,462,32,"Nord"],[18,440,66,"Nord"],[19,462,66,"Nord"],
  [24,660,28,"Nord-est"],[25,683,28,"Nord-est"],[26,660,62,"Nord-est"],[27,683,62,"Nord-est"],
  [28,725,28,"Nord-est"],[29,748,28,"Nord-est"],[30,725,62,"Nord-est"],[31,748,62,"Nord-est"],
  [32,795,28,"Nord-est"],[33,818,28,"Nord-est"],[34,795,62,"Nord-est"],[35,818,62,"Nord-est"],
@@ -72,79 +71,90 @@ const SEATS=[
  [69,720,250,"Sud"],[70,743,246,"Sud"],[71,766,243,"Sud"],
  [72,720,284,"Sud"],[73,743,281,"Sud"],[74,766,279,"Sud"]];
 
-/* ---------- Mobiliari fix (línia negra) ---------- */
-/* Rectangles: taulas, armaris, mòduls */
-const RECTS=[
- /* Franja nord: taulas 4x2 */
- [38,34,74,24],[133,34,90,24],[447,34,40,24],[507,34,40,24],
- [653,34,40,24],[718,34,40,24],[788,34,40,24],
- /* Sala de reunions A (nord) */
- [341,30,58,32],
- /* Mòduls alts nord */
- [552,22,26,50],[588,20,38,54],
- /* Centre: taulas */
- [447,110,40,66],[593,145,60,22],[693,110,92,70],
- [505,115,26,34],[505,155,26,34],
- /* Mobles / armaris zone centre-esquerra */
- [120,115,62,45],[196,120,58,40],[285,118,50,18],[285,142,50,18],
- [120,168,62,30],[285,166,50,26],
- /* Mòduls drets */
- [815,110,60,40],[855,152,60,32],[815,190,60,20],
- /* Franja sud */
- [563,258,60,22],[648,255,40,25],[713,255,60,22],
- [445,243,44,36],[492,240,36,44],[532,235,44,52],
- [25,235,78,52],[115,235,55,52],
- /* Caixes / petits mòduls */
- [188,132,9,9],[188,146,9,9],[188,160,9,9]
+/* ---------- Mobiliari fix (traç negre) ---------- */
+// Taules i mòduls: [x,y,w,h]
+const TABLES=[
+ [38,36,58,20],[98,36,16,20],                 // nord-oest
+ [132,36,36,20],[188,36,36,20],                // parelles nord
+ [432,40,34,18],                               // taula 16-19
+ [652,36,36,20],[717,36,36,20],[787,36,36,20], // nord-est
+ [446,110,44,66],[592,144,62,24],[692,110,94,72],
+ [118,112,64,44],[196,116,58,40],
+ [282,116,48,16],[282,138,48,16],[282,160,48,26],
+ [118,166,64,30],
+ [562,256,62,24],[646,252,44,26],[712,252,62,24],
+ [446,242,42,34],[534,234,44,50],
+ [24,234,80,52],[114,234,56,52]
 ];
-/* Escales (ratllades) [x,y,w,h,horitzontal?] */
-const STAIRS=[[25,128,44,62],[73,128,44,62],[905,112,58,50],[30,296,72,20],[855,240,58,44]];
-/* Taules rodones [cx,cy,r] */
-const ROUNDS=[[895,45,10],[224,140,9],[566,38,7],[510,262,7],[895,265,9],[100,312,5]];
-/* Ports ( arcs ) [x,y,r] */
-const DOORS=[[183,132,7],[183,150,7],[150,197,7],[576,245,7],[576,270,7],[628,255,7],[795,182,7]];
+// Mòduls alts del centre-nord (1 amb cercle+puny, 1 buit)
+const MODULES=[[480,26,24,88],[510,26,32,88]];
+// Mòduls amb quadrat interior
+const SQUARE_IN=[494,238,34,42];
+// Armaris de ratlles verticals (banda dreta)
+const HATCH=[[818,108,58,38],[860,150,56,30],[818,188,58,18],[905,112,58,50]];
+// Escales [x,y,w,h]
+const STAIRS=[[25,128,44,62],[73,128,44,62],[30,296,72,20],[856,238,58,46]];
+// Taules rodones [cx,cy,r,nº seients]
+const ROUNDS=[[898,44,10,4],[210,127,9,4],[447,258,9,6],[900,262,9,4]];
+// Ports [x,y,r]
+const DOORS=[[183,132,7],[183,152,7],[150,197,7],[576,244,7],[628,252,7],[795,182,7],[548,286,7]];
+// Small cluster d'el·lipses (baix esquerra)
+const CLUSTER=[137,313];
 
 const svg=document.getElementById('map'), NS="http://www.w3.org/2000/svg";
 let selected=+localStorage.getItem('seat')||null, zone="Totes";
 
 const mk=(n,a,t)=>{const e=document.createElementNS(NS,n);
   for(const k in a)e.setAttribute(k,a[k]); if(t!=null)e.textContent=t; return e;};
-
-/* Helpers de dibuix */
-const rect=(x,y,w,h,fill="#eef1f5")=>svg.appendChild(
-  mk('rect',{x,y,width:w,height:h,fill,stroke:"#3a4351","stroke-width":1}));
-const line=(x1,y1,x2,y2,c="#3a4351",sw=1)=>svg.appendChild(
-  mk('line',{x1,y1,x2,y2,stroke:c,"stroke-width":sw}));
+const P="#3a4351", F="#eef1f5", G="#8d959f";
+const rect=(x,y,w,h,fill=F,sw=1)=>svg.appendChild(
+  mk('rect',{x,y,width:w,height:h,fill,stroke:P,"stroke-width":sw}));
+const line=(x1,y1,x2,y2,c=P,w=1)=>svg.appendChild(
+  mk('line',{x1,y1,x2,y2,stroke:c,"stroke-width":w}));
 const ell=(x,y,rx,ry)=>svg.appendChild(
-  mk('ellipse',{cx:x,cy:y,rx,ry,fill:"#fff",stroke:"#3a4351","stroke-width":1}));
-const circ=(x,y,r)=>svg.appendChild(
-  mk('circle',{cx:x,cy:y,r,fill:"#fff",stroke:"#3a4351","stroke-width":1}));
+  mk('ellipse',{cx:x,cy:y,rx,ry,fill:"#fff",stroke:P,"stroke-width":1}));
+const circ=(x,y,r,f="#fff",sw=1)=>svg.appendChild(
+  mk('circle',{cx:x,cy:y,r,fill:f,stroke:P,"stroke-width":sw}));
 
 function stair(x,y,w,h){
   rect(x,y,w,h,"#f3f5f8");
   const n=Math.max(3,Math.round(w/7));
-  for(let i=1;i<n;i++){const px=x+(w/n)*i; line(px,y,px,y+h,"#8d959f",.8);}
-  line(x+w/2,y,x+w/2,y+h,"#8d959f",.8);
+  for(let i=1;i<n;i++){const px=x+(w/n)*i; line(px,y,px,y+h,G,.8);}
+}
+function hatch(x,y,w,h){
+  rect(x,y,w,h,"#fff");
+  const n=Math.max(3,Math.round(w/6));
+  for(let i=1;i<n;i++){const px=x+(w/n)*i; line(px,y,px,y+h,G,.8);}
+}
+function roundTable(cx,cy,r,n){
+  circ(cx,cy,r);
+  for(let i=0;i<n;i++){const a=2*Math.PI/n*i-Math.PI/2;
+    ell(cx+Math.cos(a)*(r+5),cy+Math.sin(a)*(r+5),3.2,4.6);}
 }
 function door(x,y,r){
   svg.appendChild(mk('path',{d:`M${x} ${y} a${r} ${r} 0 0 1 ${r} ${r}`,
-    fill:"none",stroke:"#3a4351","stroke-width":1}));
-  line(x,y,x,y+r*2,"#3a4351",1.2);
-}
-function roundTable(cx,cy,r){
-  circ(cx,cy,r);
-  for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;
-    ell(cx+Math.cos(a)*(r+6),cy+Math.sin(a)*(r+6),3.2,4.6);}
+    fill:"none",stroke:P,"stroke-width":1}));
+  line(x,y,x,y+r*2,P,1.2);
 }
 
-/* ---------- Dibuix ---------- */
 function drawBase(){
-  RECTS.forEach(r=>rect(...r));
+  TABLES.forEach(t=>rect(...t));
+  // mòduls verticals del centre-nord
+  MODULES.forEach(m=>rect(...m));
+  circ(492,42,6,"#fff"); circ(492,54,2.2,"#fff");        // cercle + puny del 1r mòdul
+  const [sx,sy,sw,sh]=SQUARE_IN; rect(sx,sy,sw,sh);       // mòdul amb quadrat interior
+  rect(sx+8,sy+8,sw-16,sh-16,"#fff");
+  // sales tancades (doble línia fi) de la banda central
+  line(118,112,182,112,P,1); line(118,196,182,196,P,1);
+  line(196,116,254,116,P,1); line(196,156,254,156,P,1);
+  HATCH.forEach(h=>hatch(...h));
   STAIRS.forEach(s=>stair(...s));
   ROUNDS.forEach(r=>roundTable(...r));
   DOORS.forEach(d=>door(...d));
-  /* línies dobles de passadís (referències del planol) */
-  line(0,99,1000,99,"#aeb6c0",.6); line(0,222,1000,222,"#aeb6c0",.6);
+  circ(216,158,5);                                          // quadrat amb cercle interior
+  ell(CLUSTER[0],CLUSTER[1],3,4);                           // petit conjunt d'el·lipses
+  for(let i=1;i<5;i++){const a=2*Math.PI/5*i-Math.PI/2;
+    ell(CLUSTER[0]+Math.cos(a)*8,CLUSTER[1]+Math.sin(a)*8,2.6,3.6);}
 }
 
 function drawSeats(){
@@ -164,7 +174,6 @@ function drawSeats(){
   svg.appendChild(mk('text',{x:12,y:332,"font-size":7,fill:"#6a7380"},
     SEATS.length+" cadires · zona: "+zone));
 }
-
 function draw(){svg.textContent="";drawBase();drawSeats();}
 
 /* ---------- Interacció ---------- */
