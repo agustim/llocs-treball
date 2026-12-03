@@ -25,16 +25,17 @@ const NS = 'http://www.w3.org/2000/svg';
 const MIN_SCALE = 1;
 const MAX_SCALE = 40;
 
-const INITIAL_MIN = 10; // cadires ocupades en carregar (aleatori)
-const INITIAL_MAX = 12;
+const MAX_CHAIRS = 84;
+const INITIAL_MIN = MAX_CHAIRS - 55; // cadires ocupades en carregar (aleatori)
+const INITIAL_MAX = MAX_CHAIRS - 53;
 const TICK_MS = 1000; // cada segon…
-const BURST_MIN = 2; // …se n'ocupen 2–3 (i +2–3 en clicar una lliure)
-const BURST_MAX = 3;
+const BURST_MIN = 4; // …se n'ocupen 2–3 (i +2–3 en clicar una lliure)
+const BURST_MAX = 5;
 
-const MSG_TAKEN = 'Lloc, ja ocupat.';
+const MSG_TAKEN = 'Lloc ja ocupat.';
 const MSG_JUST_TAKEN = 'Aquest lloc acaba de ser ocupat, escull-ne un altre.';
-const LLUFA_DELAY_MS = 1500; // la llufa surt 1,5 s després de l'avís final
-const MSG_NO_SEATS = "No queda cap lloc lliure, posa't en contacte amb recursos humans.";
+const LLUFA_DELAY_MS = 0; // la llufa surt 1,5 s després de l'avís final
+const MSG_NO_SEATS = "Feliç dia dels Sants innocents.";
 
 const state = {
   chairs: [],
