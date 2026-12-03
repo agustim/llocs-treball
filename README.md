@@ -23,6 +23,17 @@ npm run build
 npm run preview
 ```
 
+## Publicació a GitHub Pages
+
+El workflow `.github/workflows/pages.yml` compila i publica `dist/` a GitHub Pages
+en cada `push` a `main` (o manualment des de l'acció «Pages»). Cal activar-ho una
+vegada: **Settings → Pages → Source: GitHub Actions**.
+
+La pàgina principal del lloc és `index.html` (la tria de cadira); la broma queda a
+`joke.html`. Com que Pages és estàtic, el `GET api/agafades` llegeix el JSON publicat
+per `closeBundle` de `vite.config.js` (`dist/api/agafades`) i el `POST` falla: en
+aquest entorn la llista es desa només al `localStorage` i la pàgina ho indica.
+
 ## Pàgina de broma: «Escull el teu lloc» (`/joke.html`)
 
 Pàgina independent per fer una broma que **només mostra el plànol i el títol**
@@ -41,7 +52,7 @@ humans.», amb un botó «Torna-ho a provar».
 - La roda del ratolí fa zoom i arrossegar mou el plànol (sense botons
   visibles); els números de les cadires apareixen en fer zoom.
 - `vite.config.js` inclou `joke.html` a l'entrada del build; `npm run build`
-  genera `dist/joke.html` a més de `dist/index.html`.
+  genera `dist/joke.html` a més de `dist/index.html` (la tria de cadira).
 
 ## Com es fa servir
 
@@ -92,8 +103,8 @@ les cadires ja agafades:
 - El desat no va a una base de dades: el mateix servidor de Vite exposa
   `GET/POST /api/agafades` (vegeu `vite.config.js`) i **escriu el fitxer JSON del
   projecte** (de manera atòmica). Cal executar `npm run dev` o `npm run preview`.
-  Si l'API no està disponible (p. ex. obrint `dist/index.html` com a fitxer estàtic),
-  la llista es desa només al `localStorage` i la pàgina ho indica.
+  Si l'API no està disponible (p. ex. a GitHub Pages, on només es publica el JSON
+  i no hi ha `POST`), la llista es desa només al `localStorage` i la pàgina ho indica.
 - `npm run check` valida també aquest fitxer: JSON vàlid, números dins de l'interval,
   sense duplicats.
 - Avís: la numeració és **generada per l'eina**; si es torna a pintar el plànol, les

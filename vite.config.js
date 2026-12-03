@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
@@ -100,19 +100,28 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       input: {
-        main: resolve(ROOT, 'index2.html'),
-        joke: resolve(ROOT, 'index.html'),
+        main: resolve(ROOT, 'index.html'),
+        joke: resolve(ROOT, 'joke.html'),
       },
     },
   },
   plugins: [
     {
-      name: 'cadires-agafades-api',
+      /*
+       * A GitHub Pages no hi ha middleware: la llista es publica com a
+       * `dist/api/agafades` perquè `fetch('api/agafades')` hi llegeixi el JSON.
+       * En dev i preview respon `takenMiddleware` i el projecte no s'embruta.
+       */
+      name: 'cadires-agafades-static',
       configureServer(server) {
         server.middlewares.use(takenMiddleware);
       },
       configurePreviewServer(server) {
         server.middlewares.use(takenMiddleware);
+      },
+      async closeBundle() {
+        await mkdir(join(ROOT, 'dist', 'api'), { recursive: true });
+        await copyFile(TAKEN_FILE, join(ROOT, 'dist', 'api', 'agafades'));
       },
     },
   ],

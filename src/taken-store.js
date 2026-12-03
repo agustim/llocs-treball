@@ -32,10 +32,16 @@ export function normalizeTaken(value, validSet = null) {
   return out;
 }
 
+/*
+ * Rutes relatives al document (no "/api/..." absolut) perquè el lloc funcioni
+ * tant a l'arrel (npm run dev) com en un subdirectori de GitHub Pages.
+ */
+const API = 'api/agafades';
+
 /** Carrega la llista des de l'API; si falla, des del localStorage. */
 export async function loadTaken(validSet) {
   try {
-    const res = await fetch('/api/agafades', { cache: 'no-store' });
+    const res = await fetch(API, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     return { nums: normalizeTaken(data, validSet), mode: 'server' };
@@ -61,7 +67,7 @@ export async function saveTaken(nums, { mode = 'server' } = {}) {
 
   if (mode === 'server') {
     try {
-      const res = await fetch('/api/agafades', {
+      const res = await fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,

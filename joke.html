@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escull el teu lloc</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main class="joke">
+  <header class="joke-head">
+    <h1>Escull el teu lloc</h1>
+    <p class="joke-sub">Queden <span id="free" class="free-count">…</span> llocs lliures</p>
+  </header>
+
+  <div id="viewport" class="viewport">
+    <div id="stage" class="stage"></div>
+  </div>
+</main>
+
+<dialog id="modal" class="modal" aria-labelledby="modalText">
+  <p id="modalText" class="modal-text"></p>
+  <img id="llufa" class="modal-llufa" alt="La llufa" hidden>
+  <div class="modal-actions">
+    <button id="okBtn" class="btn" type="button">D'acord</button>
+    <button id="againBtn" class="btn btn-primary" type="button" hidden>Torna-ho a provar</button>
+  </div>
+</dialog>
+
+<script type="module" src="/src/joke.js"></script>
+</body>
+</html>
