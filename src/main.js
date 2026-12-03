@@ -383,8 +383,8 @@ function updateTakenUI() {
 
 function updateTakenStatus() {
   el.takenStatus.textContent = state.takenMode === 'server'
-    ? `Sincronitzat amb el fitxer cadires-agafades.json ✓`
-    : `Només al navegador: l\u2019API /api/agafades no està disponible (llança \u00abnpm run dev\u00bb).`;
+    ? `Llista carregada del fitxer cadires-agafades.json ✓`
+    : `Desat només al navegador: sense API d'escriptura (cal \u00abnpm run dev\u00bb; GitHub Pages és estàtic).`;
 }
 
 el.takenList.addEventListener('click', (e) => {

@@ -1,11 +1,10 @@
 /**
  * taken-store.js — càrrega i desat de la llista de cadires agafades.
  *
- * La font de veritat és el fitxer `cadires-agafades.json` del repositori, servit
- * i escrit per l'endpoint /api/agafades (vegeu vite.config.js). Si l'API no
- * està disponible (per exemple obrint `dist/index.html` directament o en un
- * allotjament estàtic sense middleware), es fa servir una còpia de seguretat al
- * localStorage del navegador, i la pàgina ho indica a l'estat.
+ * La font de veritat és el fitxer `cadires-agafades.json` del repositori. En
+ * desenvolupament `vite.config.js` el publica i l'escriu a /api/agafades; a
+ * GitHub Pages només se'n publica una còpia estàtica (GET), de manera que els
+ * canvis es desen al localStorage del navegador i la pàgina ho indica.
  *
  * `normalizeTaken` és pur (comprovable des de Node); `loadTaken`/`saveTaken`
  * només s'han de cridar des del navegador.
