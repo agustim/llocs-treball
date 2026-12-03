@@ -1,0 +1,206 @@
+:root {
+  --ink: #1d2430;
+  --line: #c9ced6;
+  --accent: #0f6fdd;
+  --accent-dark: #083b76;
+  --muted: #5a6472;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --taken: #c2452e;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- estructura: títol + mapa, res més ---------- */
+.joke {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+  padding: 14px 18px 18px;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+.joke-head { text-align: center; }
+.joke-head h1 {
+  margin: 0;
+  font-size: clamp(20px, 3.2vw, 30px);
+  letter-spacing: 0.01em;
+}
+.joke-sub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.free-count { font-weight: 700; color: var(--accent-dark); }
+
+/* ---------- mapa ---------- */
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.stage {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.stage svg.plan { display: block; width: 100%; height: auto; }
+.stage svg.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.seat-hit { pointer-events: all; cursor: pointer; }
+.seat-hit rect { transition: fill 120ms; }
+.seat-hit:hover rect { fill: rgba(15, 111, 221, 0.14); }
+.seat-hit.seat-taken:hover rect { fill: rgba(194, 69, 46, 0.16); }
+.lbl {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 0.18em;
+  fill: #22304a;
+  font-size: var(--lbl, 0px);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.overlay.labels-on .lbl { opacity: 1; }
+.seat-hit.seat-taken .lbl {
+  fill: #a02c17;
+  text-decoration: line-through;
+}
+
+/* ---------- marcadors HTML (cadires ocupades) ---------- */
+.markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --inv: 1;
+}
+.marker-pos { position: absolute; }
+.marker {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  transform: scale(var(--inv));
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.marker.taken {
+  background: var(--taken);
+  border-radius: 22%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+}
+.marker.taken::before,
+.marker.taken::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 50%;
+  height: 15%;
+  margin-top: -7.5%;
+  background: #fff;
+  border-radius: 40%;
+}
+.marker.taken::before { transform: rotate(45deg); }
+.marker.taken::after { transform: rotate(-45deg); }
+/* «Acaba de ser ocupada»: pols breu en aparèixer. */
+.marker.taken.just { animation: just-taken 700ms ease-out; }
+@keyframes just-taken {
+  0% {
+    transform: scale(calc(var(--inv) * 1.5));
+    box-shadow: 0 0 0 7px rgba(194, 69, 46, 0.4);
+  }
+  100% {
+    transform: scale(var(--inv));
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+  }
+}
+
+/* ---------- modal ---------- */
+.modal {
+  border: none;
+  border-radius: 14px;
+  padding: 24px 28px;
+  max-width: min(440px, calc(100vw - 40px));
+  box-shadow: 0 18px 55px rgba(10, 15, 25, 0.3);
+}
+.modal[open] { animation: modal-in 180ms ease-out; }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.modal::backdrop {
+  background: rgba(20, 26, 36, 0.45);
+  backdrop-filter: blur(2px);
+}
+.modal-text {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 650;
+  text-align: center;
+  white-space: pre-line;
+}
+.modal-llufa {
+  display: block;
+  width: 160px;
+  height: auto;
+  margin: 0 auto 18px;
+  animation: llufa-in 320ms ease-out;
+}
+.modal-llufa[hidden] { display: none; }
+@keyframes llufa-in {
+  from { opacity: 0; transform: scale(0.85) rotate(-4deg); }
+  to { opacity: 1; transform: none; }
+}
+.modal-actions { display: flex; gap: 10px; justify-content: center; }
+.btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-dark); color: #fff; }
+
+/* ---------- error ---------- */
+.error-box {
+  background: #fff3f3;
+  border: 1px solid #f1b6b6;
+  color: #8f2f2f;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+}
+.error-box .retry { margin-top: 8px; }
+.chip {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}

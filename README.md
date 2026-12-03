@@ -23,6 +23,26 @@ npm run build
 npm run preview
 ```
 
+## Pàgina de broma: «Escull el teu lloc» (`/joke.html`)
+
+Pàgina independent per fer una broma que **només mostra el plànol i el títol**
+«Escull el teu lloc»: comença amb 10–12 cadires ocupades a l'atzar i, **cada
+segon**, se n'ocupen 2–3 més soles (amb una pols vermella breu). Si l'usuari
+clica una cadira ocupada surt el modal «Lloc, ja ocupat.»; si clica una de
+lliure, s'ocupa la clicada i 2–3 més a l'acte, i surt el modal «Aquest lloc
+acaba de ser ocupat». Quan **no queda cap lloc lliure**, el joc s'atura i
+surt el modal «No queda cap lloc lliure, posa't amb contacte amb recursos
+humans.», amb un botó «Torna-ho a provar».
+
+- Fitxers: `joke.html` (entrada), `src/joke.js` (lògica) i `src/joke.css`
+  (estils). Reutilitza la detecció de cadires de `src/chairs.js` i el mateix
+  plànol, però **no llegeix ni escriu res**: ni `cadires-agafades.json` ni
+  `localStorage`. Cada càrrega tria un nombre i unes cadires aleatòries.
+- La roda del ratolí fa zoom i arrossegar mou el plànol (sense botons
+  visibles); els números de les cadires apareixen en fer zoom.
+- `vite.config.js` inclou `joke.html` a l'entrada del build; `npm run build`
+  genera `dist/joke.html` a més de `dist/index.html`.
+
 ## Com es fa servir
 
 1. Obre la pàgina. Es carrega el plànol real i es marquen totes les cadires grogues.
@@ -44,9 +64,14 @@ npm run preview
   `<path>` amb `fill:#eeffaa` (també s'accepta l'atribut `fill` i `rgb(238,255,170)`),
   resol la geometria del traç `d` i el `transform` de cada path, i calcula el centre.
 - Numeració determinista: les cadires s'agrupen en files (salt vertical > 600
-  unitats) i dins de cada fila s'ordenen d'esquerra a dreta. El plànol no té
-  números impresos, per tant **la numeració és generada per l'eina** i pot canviar
-  si es torna a pintar el plànol; el text copiable sempre inclou les coordenades.
+  unitats) i dins de cada fila s'ordenen d'esquerra a dreta. Com que algunes
+  cadires estan pintades amb dos <path> grocs (seient + respatller), el mòdul
+  **fusiona els trossos plans** (alçada < 250 unitats) al cos més proper (a
+  ≤500 unitats), perquè cada cadira surti només una vegada. El plànol no té
+  números impresos, per tant **la numeració és generada per l'eina** i pot
+  canviar si es torna a pintar el plànol; el text copiable sempre inclou les
+  coordenades.
+
 - Si mai es canvia el color groc, cal actualitzar `CHAIR_FILL_MARKERS` a `src/chairs.js`.
 
 ## Llista de cadires agafades (JSON)
@@ -81,7 +106,7 @@ les cadires ja agafades:
 npm run check
 ```
 
-Executa `scripts/check-chairs.mjs`, que comprova que es detectin 88 cadires, que els
+Executa `scripts/check-chairs.mjs`, que comprova que es detectin 84 cadires, que els
 centres siguin dins del viewBox i que cap parell no quedi massa a prop (detecció
 duplicada). Si es tornen a pintar cadires, actualitza `EXPECTED_COUNT` a l'script.
 
@@ -91,6 +116,8 @@ duplicada). Si es tornen a pintar cadires, actualitza `EXPECTED_COUNT` a l'scrip
   (fitxer d'origen, **no es modifica**).
 - `cadires-agafades.json` — llista de cadires agafades (font de veritat; el servidor
   de Vite l'actualitza des de la pàgina).
+- `joke.html` + `src/joke.js` + `src/joke.css` — pàgina de broma «Escull el teu
+  lloc» (vegeu la secció anterior).
 - `src/index.html` — primera maqueta amb coordenades aproximades (referència antiga,
   ja no s'usa; la pàgina nova té l'entrada a `index.html` de l'arrel).
 - `_scratch/` — renders i anàlisi temporal (es pot esborrar).

@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
 
 const TAKEN_FILE = join(dirname(fileURLToPath(import.meta.url)), 'cadires-agafades.json');
 
@@ -96,6 +98,12 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    rollupOptions: {
+      input: {
+        main: resolve(ROOT, 'index2.html'),
+        joke: resolve(ROOT, 'index.html'),
+      },
+    },
   },
   plugins: [
     {

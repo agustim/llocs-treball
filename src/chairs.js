@@ -17,6 +17,14 @@ const CHAIR_FILL_MARKERS = ['eeffaa', '238,255,170', '238, 255, 170'];
 /** Separació vertical (unitats del viewBox) per tallar entre files. */
 export const ROW_GAP = 600;
 
+/** Alçada màxima (unitats) d'un tros de cadira que és només una part
+ * (respatller/coixí) i no una cadira sencera. Les cadires reals fan
+ * h≳370; els trossos fan h≤170. */
+export const STRIP_MAX_H = 250;
+/** Distància màxima entre centres per considerar que dos trossos són la
+ * mateixa cadira. Les cadires reals més properes queden a ≥686 unitats. */
+const MERGE_DIST = 500;
+
 const isYellowAttrs = (attrs) => {
   const s = `${attrs.style || ''} ${attrs.fill || ''}`.toLowerCase();
   return CHAIR_FILL_MARKERS.some((m) => s.includes(m));
@@ -189,7 +197,7 @@ export function extractChairs(svgText) {
     : { w: 84102, h: 59407 };
 
   const tags = svgText.match(/<path\b[^>]*>/g) || [];
-  const found = [];
+  let found = [];
   for (const tag of tags) {
     const attrs = readAttrs(tag);
     if (!isYellowAttrs(attrs)) continue;
@@ -199,16 +207,47 @@ export function extractChairs(svgText) {
     if (!tp.length) continue;
     const xs = tp.map((p) => p[0]);
     const ys = tp.map((p) => p[1]);
+    const x0 = Math.min(...xs);
+    const y0 = Math.min(...ys);
+    const x1 = Math.max(...xs);
+    const y1 = Math.max(...ys);
     found.push({
       id: attrs.id || `p${found.length + 1}`,
-      cx: (Math.min(...xs) + Math.max(...xs)) / 2,
-      cy: (Math.min(...ys) + Math.max(...ys)) / 2,
-      w: Math.max(...xs) - Math.min(...xs),
-      h: Math.max(...ys) - Math.min(...ys),
+      cx: (x0 + x1) / 2,
+      cy: (y0 + y1) / 2,
+      w: x1 - x0,
+      h: y1 - y0,
+      x0, y0, x1, y1,
     });
   }
 
-  if (!found.length) return { chairs: [], viewBox };
+  /* Fusiona trossos de la mateixa cadira. Cada cadira està pintada amb 1 o 2
+     <path> grocs (respatller + seient); un tros pla (h < STRIP_MAX_H) no és
+     una cadira, sinó una part: s'uneix al cos més proper (dins de MERGE_DIST)
+     fent la unió de les caixes. Els cossos independents es mantenen sencers. */
+  const bodies = found.filter((c) => c.h >= STRIP_MAX_H);
+  const strips = found.filter((c) => c.h < STRIP_MAX_H);
+  for (const s of strips) {
+    let best = null;
+    let bd = Infinity;
+    for (const b of bodies) {
+      const d = Math.hypot(b.cx - s.cx, b.cy - s.cy);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (best && bd < MERGE_DIST) {
+      best.x0 = Math.min(best.x0, s.x0);
+      best.y0 = Math.min(best.y0, s.y0);
+      best.x1 = Math.max(best.x1, s.x1);
+      best.y1 = Math.max(best.y1, s.y1);
+      best.cx = (best.x0 + best.x1) / 2;
+      best.cy = (best.y0 + best.y1) / 2;
+      best.w = best.x1 - best.x0;
+      best.h = best.y1 - best.y0;
+    } else {
+      bodies.push(s);
+    }
+  }
+  found = bodies.map(({ x0, y0, x1, y1, ...rest }) => rest);
 
   /* Numeració determinista: files per salt vertical, dins de cada fila per x. */
   const sorted = [...found].sort((a, b) => a.cy - b.cy || a.cx - b.cx);

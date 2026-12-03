@@ -1,5 +1,5 @@
 import './style.css';
-import { extractChairs } from './chairs.js';
+import { extractChairs, STRIP_MAX_H } from './chairs.js';
 import { loadTaken, saveTaken } from './taken-store.js';
 import planUrl from '../source-image/planta-baixa.svg?url';
 
@@ -112,9 +112,11 @@ function insertPlan(text) {
 
 /**
  * Corregeix els centres de les cadires amb la geometria real mesurada pel
- * navegador (getBBox), que inclou les corbes dels traços i és exacta. El
- * mòdul chairs.js (Node) treballa per vèrtexs i pot quedar a uns pocs
- * píxels; aquí es fa servir la mesura real per alinear marcadors i etiquetes.
+ * navegador (getBBox). getBBox retorna coordenades en l'espai del traç (abans
+ * del `transform`), així que es transforma el centre amb DOMMatrixReadOnly per
+ * portar-lo a l'espai del viewBox. Es descarten els trossos plans (seients que
+ * en chairs.js ja s'han fusionat al cos) perquè cada cadira s'alineï amb el cos
+ * que la representa.
  */
 function alignChairsToPlan() {
   if (!state.chairs.length) return;
@@ -127,7 +129,14 @@ function alignChairsToPlan() {
   for (const p of paths) {
     try {
       const bb = p.getBBox();
-      measured.push({ cx: bb.x + bb.width / 2, cy: bb.y + bb.height / 2 });
+      const mat = new DOMMatrixReadOnly(p.getAttribute('transform') || '');
+      const cx = bb.x + bb.width / 2;
+      const cy = bb.y + bb.height / 2;
+      const x = mat.a * cx + mat.c * cy + mat.e;
+      const y = mat.b * cx + mat.d * cy + mat.f;
+      const h = bb.height * Math.abs(mat.d);
+      if (h < STRIP_MAX_H) continue; // tros (respatller): no és una cadira
+      measured.push({ x, y });
     } catch {
       /* geometria no disponible: es deixa el valor actual */
     }
@@ -137,12 +146,12 @@ function alignChairsToPlan() {
     let best = null;
     let bd = Infinity;
     for (const m of measured) {
-      const d = Math.hypot(m.cx - c.cx, m.cy - c.cy);
+      const d = Math.hypot(m.x - c.cx, m.y - c.cy);
       if (d < bd) { bd = d; best = m; }
     }
     if (best && bd < 5000) {
-      c.cx = best.cx;
-      c.cy = best.cy;
+      c.cx = best.x;
+      c.cy = best.y;
     }
   }
 }

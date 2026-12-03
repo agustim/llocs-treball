@@ -3,7 +3,7 @@
  *
  * Llegeix el SVG de referència, executa la mateixa lògica que la pàgina
  * (src/chairs.js) i comprova invariants bàsiques:
- *   - detecció de 88 cadires grogues (constant EXPECTED_COUNT),
+ *   - detecció de 84 cadires grogues (constant EXPECTED_COUNT),
  *   - centres dins del viewBox,
  *   - distàncies mínimes entre centres (cadires massa juntes = detecció duplicada).
  */
@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { extractChairs } from '../src/chairs.js';
 
-const EXPECTED_COUNT = 88;
-const MIN_SPACING = 200; // unitats del viewBox
+const EXPECTED_COUNT = 84;
+const MIN_SPACING = 500; // unitats del viewBox; un tros de la mateixa cadira (~295) el detecta
 
 const here = dirname(fileURLToPath(import.meta.url));
 const svgPath = join(here, '..', 'source-image', 'planta-baixa.svg');

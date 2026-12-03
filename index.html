@@ -3,76 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tria la cadira — Planta baixa</title>
+<title>Escull el teu lloc</title>
 <link rel="icon" href="data:,">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <div>
-      <h1>Planta baixa — tria la teva cadira</h1>
-      <p class="sub">Plànol real de <code>source-image/planta-baixa.svg</code> · <span id="status" class="muted">Carregant el plànol…</span></p>
-    </div>
-    <div class="toolbar">
-      <button id="zoomOut" title="Redueix el zoom" aria-label="Redueix el zoom">−</button>
-      <button id="zoomIn" title="Amplia el zoom" aria-label="Amplia el zoom">+</button>
-      <button id="zoomReset" title="Ajusta a la vista completa" aria-label="Ajusta a la vista completa">⌂</button>
-      <span id="zoomPct" class="muted">100%</span>
-    </div>
+<main class="joke">
+  <header class="joke-head">
+    <h1>Escull el teu lloc</h1>
+    <p class="joke-sub">Queden <span id="free" class="free-count">…</span> llocs lliures</p>
   </header>
 
-  <div class="layout">
-    <section class="card map-card">
-      <div id="viewport" class="viewport">
-        <div id="stage" class="stage"></div>
-      </div>
-      <p class="leg">● cadira lliure clicable · <span class="takedot">●</span> cadira agafada (X) ·
-        <span class="seldot">●</span> lloc seleccionat ·
-        <span class="kbd">Esc</span> neteja · <span class="kbd">←</span><span class="kbd">→</span><span class="kbd">↑</span><span class="kbd">↓</span> naveguen ·
-        roda = zoom · arrossega = moure</p>
-    </section>
-
-    <aside class="card side">
-      <input id="q" type="search" placeholder="Busca nº de cadira…" aria-label="Busca número de cadira">
-      <div class="row" id="zones" role="group" aria-label="Filtra per zona"></div>
-
-      <div class="taken-box">
-        <div class="taken-head">
-          <span class="taken-title">Cadires agafades (<span id="takenCount">0</span>)</span>
-          <button id="clearTakenBtn" class="chip" disabled title="Desmarca totes les cadires">Buida</button>
-        </div>
-        <div id="takenList" class="taken-list"></div>
-        <p id="takenStatus" class="taken-status"></p>
-      </div>
-
-      <div id="out" class="out">
-        <p class="empty">Cap lloc seleccionat. Clica una cadira groga al plànol.</p>
-      </div>
-
-      <div class="actions">
-        <button id="copyBtn" disabled>Copia</button>
-        <button id="shareBtn" disabled>Comparteix</button>
-        <button id="copyJsonBtn">Copia JSON</button>
-        <button id="resetBtn">Reinicia</button>
-      </div>
-
-      <details class="info">
-        <summary>Com funciona?</summary>
-        <p>Les cadires estan pintades de groc (<code>#eeffaa</code>) al SVG: la pàgina les detecta
-        directament sobre el fitxer (sense imatges), calcula el centre geomètric de cada una i les
-        numera de manera determinista (files dalt→baix, esquerra→dreta). El plànol no té números
-        impresos, per tant la numeració és generada per l'eina.</p>
-        <p><strong>Cadires agafades:</strong> fer clic a una cadira la marca com a agafada (X vermella)
-        i la desa al fitxer <code>cadires-agafades.json</code> del projecte (servit pel propi servidor
-        de Vite a <code>/api/agafades</code>). Tornar-hi a clic la desmarca. Si l'API no està
-        disponible (fitxers estàtics sense servidor), la llista es desa només al navegador
-        (<code>localStorage</code>) i la pàgina ho indica.</p>
-        <p>El lloc seleccionat (anell blau) és independent: es desa al <code>localStorage</code> i es
-        pot compartir amb l'adreça <code>?cadira=N</code>.</p>
-      </details>
-    </aside>
+  <div id="viewport" class="viewport">
+    <div id="stage" class="stage"></div>
   </div>
 </main>
-<script type="module" src="/src/main.js"></script>
+
+<dialog id="modal" class="modal" aria-labelledby="modalText">
+  <p id="modalText" class="modal-text"></p>
+  <img id="llufa" class="modal-llufa" alt="La llufa" hidden>
+  <div class="modal-actions">
+    <button id="okBtn" class="btn" type="button">D'acord</button>
+    <button id="againBtn" class="btn btn-primary" type="button" hidden>Torna-ho a provar</button>
+  </div>
+</dialog>
+
+<script type="module" src="/src/joke.js"></script>
 </body>
 </html>
